@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Security Incident Investigation Report</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #263238;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 30px;
+}
+h1 { color: #163b5c; border-bottom: 3px solid #2675a8; padding-bottom: 12px; }
+h2 { color: #17628a; margin-top: 30px; }
+table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+th, td { border: 1px solid #ccd5dc; padding: 10px; text-align: left; }
+th { background: #e8f1f6; }
+.note { background: #eef5f8; padding: 14px; border-left: 4px solid #2675a8; }
+.high { color: #b42318; font-weight: bold; }
+.medium { color: #9a6700; font-weight: bold; }
+footer { margin-top: 40px; border-top: 1px solid #ccc; padding-top: 12px; font-size: 12px; }
+@media print {
+    body { margin: 15mm auto; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<h1>Security Incident Investigation Report</h1>
+
+<p><strong>Project:</strong> Authentication Log Investigation</p>
+<p><strong>Investigation date:</strong> 23 December 2026</p>
+<p><strong>Dataset period:</strong> 1 August 2026 (UTC)</p>
+<p><strong>Environment:</strong> Synthetic authentication log dataset</p>
+<p><strong>Analyst:</strong> Security Investigation Lab</p>
+
+<h2>1. Executive Summary</h2>
+
+<p>This investigation examined 12 synthetic authentication events to identify
+potential brute-force activity, password spraying, and unusual account access.</p>
+
+<p>The analysis identified three findings: repeated failed logins against one
+account, failures against multiple accounts from one source IP, and a successful
+login from a different IP after an earlier failed login.</p>
+
+<p>Account-lock and rate-limit events were also observed. These indicate that
+defensive controls were activated. The available records do not establish
+successful unauthorized access or a confirmed account compromise.</p>
+
+<h2>2. Scope and Methodology</h2>
+
+<ul>
+<li>Reviewed the supplied synthetic authentication CSV.</li>
+<li>Normalized timestamps, account identifiers, IP addresses, actions,
+results, and device fields.</li>
+<li>Grouped failed logins by account and source IP.</li>
+<li>Applied three detection rules.</li>
+<li>Created a chronological incident timeline.</li>
+<li>Separated recorded evidence from analyst interpretation.</li>
+</ul>
+
+<h2>3. Dataset Summary</h2>
+
+<table>
+<tr><th>Metric</th><th>Result</th></tr>
+<tr><td>Total events</td><td>12</td></tr>
+<tr><td>Failed password logins</td><td>7</td></tr>
+<tr><td>Successful password logins</td><td>2</td></tr>
+<tr><td>Account lock events</td><td>1</td></tr>
+<tr><td>Rate-limit events</td><td>1</td></tr>
+<tr><td>Refresh-token events</td><td>1</td></tr>
+<tr><td>Detection findings</td><td>3</td></tr>
+</table>
+
+<h2>4. Detection Findings</h2>
+
+<h3>DET-01: Possible Brute Force</h3>
+<p><strong>Severity:</strong> <span class="medium">Medium</span></p>
+<p><strong>Account:</strong> stu-117</p>
+<p><strong>Source IP:</strong> 198.51.100.27</p>
+<p><strong>Evidence:</strong> Three failed password logins were recorded
+between 09:03:44 and 09:04:18 UTC. An account-lock event followed at
+09:05:03 UTC.</p>
+<p><strong>Assessment:</strong> Repeated failures against one account are
+consistent with possible brute-force activity. The account-lock event suggests
+a protective control activated. The logs do not prove the intent behind the
+attempts.</p>
+
+<h3>DET-02: Possible Password Spraying</h3>
+<p><strong>Severity:</strong> <span class="high">High</span></p>
+<p><strong>Source IP:</strong> 203.0.113.42</p>
+<p><strong>Accounts:</strong> stu-209, stu-311, stu-415, stu-502</p>
+<p><strong>Evidence:</strong> Four failed password logins targeted four distinct
+accounts between 09:21:10 and 09:21:22 UTC. A rate-limit event was recorded
+at 09:22:01 UTC.</p>
+<p><strong>Assessment:</strong> This pattern is consistent with possible
+password spraying. The rate-limit event indicates a defensive control blocked
+activity. The logs do not reveal whether the same password was used for all
+accounts, so password spraying is not conclusively proven.</p>
+
+<h3>DET-03: Unusual Access - Review Required</h3>
+<p><strong>Severity:</strong> <span class="medium">Medium</span></p>
+<p><strong>Account:</strong> stu-311</p>
+<p><strong>Earlier failed-login IP:</strong> 203.0.113.42</p>
+<p><strong>Later successful-login IP:</strong> 192.0.2.99</p>
+<p><strong>Evidence:</strong> A failed login was recorded at 09:21:13 UTC.
+A successful login from a different IP was recorded at 11:47:09 UTC on an
+iOS device.</p>
+<p><strong>Assessment:</strong> The different source IPs warrant review.
+However, the records do not establish that the successful login was
+unauthorized or that the two events were related.</p>
+
+<h2>5. Incident Timeline (UTC)</h2>
+
+<table>
+<tr><th>Time</th><th>Event</th><th>Observation</th></tr>
+<tr><td>09:00:12</td><td>Successful login</td><td>stu-104, Android</td></tr>
+<tr><td>09:03:44-09:04:18</td><td>Three failed logins</td><td>stu-117, same IP</td></tr>
+<tr><td>09:05:03</td><td>Account lock</td><td>stu-117 account protection event</td></tr>
+<tr><td>09:21:10-09:21:22</td><td>Four failed logins</td><td>Four accounts, same IP</td></tr>
+<tr><td>09:22:01</td><td>Rate limit blocked</td><td>Defensive control event</td></tr>
+<tr><td>10:15:32</td><td>Refresh token success</td><td>stu-104, Android</td></tr>
+<tr><td>11:47:09</td><td>Successful login</td><td>stu-311, iOS, different IP</td></tr>
+</table>
+
+<h2>6. Evidence and Assumptions</h2>
+
+<h3>Directly observed evidence</h3>
+<ul>
+<li>Seven failed password login events.</li>
+<li>Three failures against stu-117 from one IP.</li>
+<li>Four failures against four accounts from one IP.</li>
+<li>An account-lock event and a rate-limit blocked event.</li>
+<li>A later successful login for stu-311 from a different IP.</li>
+</ul>
+
+<h3>Assumptions and limitations</h3>
+<ul>
+<li>The logs do not contain attempted passwords.</li>
+<li>The logs do not identify the real-world owners or locations of IP addresses.</li>
+<li>There is no confirmed evidence of unauthorized successful access.</li>
+<li>There is no device history or user confirmation to establish whether the
+stu-311 login was legitimate.</li>
+<li>The detection thresholds are educational rules applied to this dataset,
+not universal security standards.</li>
+</ul>
+
+<div class="note">
+<strong>Data note:</strong> The dataset uses documentation-range IP addresses
+and fictional account identifiers. Findings describe the supplied lab data,
+not real-world attackers.
+</div>
+
+<h2>7. Recommended Response Actions</h2>
+
+<ol>
+<li>Review the account-lock event for stu-117 and verify the account owner
+can access the account safely.</li>
+<li>Review the rate-limit event and preserve the associated authentication
+records.</li>
+<li>Check with the owner of stu-311 to verify whether the later successful
+login was expected.</li>
+<li>Review authentication activity across the affected accounts for additional
+failures or successful logins.</li>
+<li>Maintain rate limiting, account lockout protections, and multi-factor
+authentication.</li>
+<li>Monitor repeated failures by both source IP and targeted account.</li>
+<li>Retain synchronized UTC timestamps and sufficient authentication logs for
+future investigations.</li>
+</ol>
+
+<h2>8. Conclusion</h2>
+
+<p>The investigation identified patterns consistent with possible brute-force
+and password-spraying activity, plus one unusual-access event requiring review.
+Account-lock and rate-limit controls were observed in the dataset.</p>
+
+<p>The available evidence supports further review and defensive monitoring,
+but it is insufficient to confirm an account compromise. All findings should
+remain classified as potential activity until corroborated with additional
+evidence.</p>
+
+<h2>9. Supporting Investigation Files</h2>
+
+<ul>
+<li>data/authentication-log-sample.csv</li>
+<li>data/normalized-authentication-log.csv</li>
+<li>investigation/detection-findings.csv</li>
+<li>investigation/incident-timeline.csv</li>
+</ul>
+
+<footer>
+Security Log Investigation Lab | Educational synthetic dataset | All times UTC
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+"rule_id","detection","severity","user_id","source_ip","evidence","interpretation","confidence"
+"DET-01","Possible brute force","Medium","stu-117","198.51.100.27","3 failed logins against one account","Repeated failures from one IP against one account","Medium"
+"DET-02","Possible password spraying","High","stu-209, stu-311, stu-415, stu-502","203.0.113.42","4 failures across 4 accounts","One IP attempted access to multiple accounts","High"
+"DET-03","Unusual access - review required","Medium","stu-311","192.0.2.99","Earlier failed login from 203.0.113.42, followed by successful login from 192.0.2.99","Different source IPs were observed for the same account","Low"
